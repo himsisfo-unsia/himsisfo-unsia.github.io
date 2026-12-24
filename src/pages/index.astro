@@ -1,0 +1,5 @@
+---
+import Home from '../features/home/Home.jsx'
+import { siteLinks } from '../lib/links'
+---
+<Home site={siteLinks(Astro.url.pathname)} />

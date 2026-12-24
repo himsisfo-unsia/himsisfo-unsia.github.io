@@ -1,0 +1,6 @@
+---
+import { existsSync } from 'node:fs'
+import Directory from '../../features/akademik/direktori/Directory.jsx'
+import { siteLinks } from '../../lib/links'
+---
+<Directory site={siteLinks(Astro.url.pathname)} enabled={existsSync("public/assets/js/directory-wasm.js")} />
