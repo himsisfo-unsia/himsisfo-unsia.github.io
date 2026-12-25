@@ -14,9 +14,9 @@ export default function Akademik({ site }) {
       title="Akademik"
       description="Panduan perkuliahan, KRS, kalender akademik, prosedur, FAQ, dan edukasi integritas akademik untuk mahasiswa PJJ Sistem Informasi UNSIA."
     >
-      <main id="konten">
-        <Hero />
-        <Navigasi />
+      <main id="konten" className="academic-page">
+        <Hero {...site} />
+        <Navigasi {...site} />
         <Panduan {...site} />
         <Kalender />
         <Alur {...site} />

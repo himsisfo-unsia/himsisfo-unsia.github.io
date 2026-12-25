@@ -20,6 +20,7 @@ jobs:
     env:
       ASTRO_TELEMETRY_DISABLED: '1'
       BASE_PATH: '/'
+      PUBLIC_SITE_URL: 'https://himsisfo-unsia.github.io/'
       PUBLIC_PEER_URL: 'https://himsisfo-unsia.github.io/redaksi/'
     steps:
       - name: Ambil kode situs

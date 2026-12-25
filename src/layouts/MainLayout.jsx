@@ -9,14 +9,35 @@ export default function MainLayout({
   scripts = [],
   noIndex = false,
 }) {
-  const { asset } = site
+  const { asset, canonical, ogImage } = site
+  const pageTitle = formatPageTitle(title)
   return (
     <html lang="id">
       <head>
         <meta charSet="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>{formatPageTitle(title)}</title>
+        <title>{pageTitle}</title>
         {description && <meta name="description" content={description} />}
+        {!noIndex && canonical && (
+          <>
+            <link rel="canonical" href={canonical} />
+            <meta property="og:type" content="website" />
+            <meta property="og:site_name" content="HIMSISFO UNSIA" />
+            <meta property="og:locale" content="id_ID" />
+            <meta property="og:title" content={pageTitle} />
+            {description && <meta property="og:description" content={description} />}
+            <meta property="og:url" content={canonical} />
+            {ogImage && (
+              <>
+                <meta property="og:image" content={ogImage} />
+                <meta property="og:image:width" content="1200" />
+                <meta property="og:image:height" content="630" />
+                <meta property="og:image:alt" content="HIMSISFO UNSIA — Himpunan Mahasiswa Sistem Informasi Universitas Siber Asia" />
+              </>
+            )}
+            <meta name="twitter:card" content="summary_large_image" />
+          </>
+        )}
         {noIndex && <meta name="robots" content="noindex, nosnippet" />}
         <meta name="theme-color" content="#0B1F3A" />
         <link rel="icon" href={asset('img/favicon.ico')} sizes="any" />

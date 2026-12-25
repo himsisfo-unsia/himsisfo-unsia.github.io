@@ -1,5 +1,5 @@
 import { Container } from '@himsisfo/ui'
-export default function Navigasi() {
+export default function Navigasi({ link }) {
   return (
     <nav className="subnav" aria-label="Navigasi bagian akademik">
       <Container className="subnav-inner tw:flex tw:gap-1.5">
@@ -27,7 +27,7 @@ export default function Navigasi() {
           </svg>
           Integritas
         </a>
-        <a href="#faq">
+        <a {...link('akademik/faq')}>
           <svg className="icon" aria-hidden="true">
             <use href="#i-message"></use>
           </svg>

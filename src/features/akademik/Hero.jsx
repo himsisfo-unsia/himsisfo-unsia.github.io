@@ -4,10 +4,10 @@ const quickLinks = [
   ['#panduan', 'Panduan perkuliahan', 'book-open'],
   ['#kalender', 'Kalender akademik', 'calendar'],
   ['#alur', 'Alur mencari bantuan', 'compass'],
-  ['#faq', 'FAQ mahasiswa', 'message'],
+  ['akademik/faq', 'FAQ mahasiswa', 'message'],
 ]
 
-export default function Hero() {
+export default function Hero({ link }) {
   return (
     <PageHero
       topic="akademik"
@@ -34,7 +34,7 @@ export default function Hero() {
       strip={
         <div className="portal-dock-grid" style={{ '--dock-cols': 4 }}>
           {quickLinks.map(([href, label, icon]) => (
-            <a key={href} className="portal-dock-item" href={href}>
+            <a key={href} className="portal-dock-item" {...(href.startsWith('#') ? { href } : link(href))}>
               <svg className="icon" aria-hidden="true">
                 <use href={'#i-' + icon} />
               </svg>

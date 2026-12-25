@@ -24,7 +24,7 @@ export default function Logo({ asset }) {
           <div className="logo-panel is-light">
             <span className="logo-panel-label">Versi terang · untuk latar Ice White</span>
             <div className="sg-lockup tw:flex tw:items-center tw:gap-3.5">
-              <img className="logo-mark" src={asset('img/HIMSISFO.png')} alt="" />
+              <img className="logo-mark" src={asset('img/HIMSISFO.webp')} alt="" />
               <div className="sg-lockup-text tw:font-heading tw:font-bold">
                 HIMSISFO<small>UNSIA · 2026/2027</small>
               </div>
@@ -37,7 +37,7 @@ export default function Logo({ asset }) {
           <div className="logo-panel is-dark">
             <span className="logo-panel-label">Versi gelap · untuk Midnight Navy</span>
             <div className="sg-lockup tw:flex tw:items-center tw:gap-3.5">
-              <img className="logo-mark" src={asset('img/HIMSISFO.png')} alt="" />
+              <img className="logo-mark" src={asset('img/HIMSISFO.webp')} alt="" />
               <div className="sg-lockup-text tw:font-heading tw:font-bold">
                 HIMSISFO<small>UNSIA · 2026/2027</small>
               </div>

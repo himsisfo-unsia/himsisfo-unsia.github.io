@@ -1,134 +1,172 @@
-import { Container } from '@himsisfo/ui'
-import { email } from '../../lib/links'
+import { Container, Icon, LinkButton } from '@himsisfo/ui'
+import faq from '../../../../himsisfo-web-content/data/faq.json'
+
+const topics = [
+  { id: 'perkuliahan', label: 'Perkuliahan', title: 'Sistem kuliah dan akses kelas' },
+  { id: 'presensi', label: 'Presensi', title: 'Presensi dan aktivitas belajar' },
+  { id: 'krs', label: 'KRS', title: 'KRS, peminatan, dan konversi' },
+  { id: 'ujian', label: 'Tugas dan ujian', title: 'Tugas, ujian, dan nilai' },
+  { id: 'kp', label: 'Kerja Praktik', title: 'Kerja Praktik (KP)' },
+  { id: 'ta', label: 'Tugas Akhir', title: 'Tugas Akhir (TA)' },
+  { id: 'administrasi', label: 'Administrasi', title: 'Kalender, administrasi, dan layanan' },
+]
+
+const groups = topics
+  .map((topic) => ({
+    ...topic,
+    questions: faq.items.filter((item) => item.category === topic.id),
+  }))
+  .filter((topic) => topic.questions.length)
+
+const latest = faq.items.filter((item) => item.latest).slice(0, 4)
+
+function AnswerLink({ href, link, children }) {
+  const url = new URL(href)
+  if (url.origin === 'https://himsisfo-unsia.github.io') {
+    const route = url.pathname.replace(/^\/|\/$/g, '') || 'index'
+    return <a {...link(route, url.search + url.hash)}>{children}</a>
+  }
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer">
+      {children}
+    </a>
+  )
+}
+
+function Answer({ description, link }) {
+  return description.split(/\n\s*\n/).map((paragraph, index) => (
+    <p key={index}>
+      {paragraph.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\(https:\/\/[^\s)]+\))/g).map((part, partIndex) => {
+        const bold = part.match(/^\*\*(.+)\*\*$/)
+        if (bold) return <strong key={partIndex}>{bold[1]}</strong>
+        const reference = part.match(/^\[([^\]]+)\]\((https:\/\/[^\s)]+)\)$/)
+        if (!reference) return part
+        return (
+          <AnswerLink key={partIndex} href={reference[2]} link={link}>
+            {reference[1]}
+          </AnswerLink>
+        )
+      })}
+    </p>
+  ))
+}
+
+function QuestionList({ questions, link }) {
+  return (
+    <div className="faq-list">
+      {questions.map((item) => (
+        <details className="faq-item" name="faq" key={item.title} data-category={item.category}>
+          <summary>
+            <span>{item.title}</span>
+            <span className="faq-plus tw:grid tw:place-items-center tw:text-muted tw:flex-none">
+              <Icon name="plus" className="icon" />
+            </span>
+          </summary>
+          <div className="faq-answer tw:text-muted">
+            <Answer description={item.description} link={link} />
+          </div>
+        </details>
+      ))}
+    </div>
+  )
+}
+
+function FaqFilters() {
+  return (
+    <div className="faq-controls">
+      <div className="search-box tw:relative">
+        <Icon name="search" className="icon" />
+        <label className="sr-only" htmlFor="cari-faq">Cari pertanyaan akademik</label>
+        <input
+          id="cari-faq"
+          type="search"
+          data-search-for="faq"
+          placeholder="Cari KRS, presensi, atau kata kunci lain…"
+          autoComplete="off"
+        />
+        <button
+          className="search-clear tw:absolute tw:grid tw:place-items-center"
+          type="button"
+          data-search-clear="faq"
+          aria-label="Hapus pencarian FAQ"
+          hidden
+        >
+          <Icon name="x" className="icon" />
+        </button>
+      </div>
+      <div className="chip-row faq-chips" data-filter-group="faq" role="group" aria-label="Topik FAQ">
+        <button className="chip" type="button" data-filter="all" aria-pressed="true">
+          Semua topik
+        </button>
+        {groups.map(({ id, label }) => (
+          <button key={id} className="chip" type="button" data-filter={id} aria-pressed="false">
+            {label}
+          </button>
+        ))}
+      </div>
+      <p className="result-line" role="status" aria-atomic="true">
+        <strong data-count-for="faq">{faq.items.length}</strong> pertanyaan ditampilkan
+      </p>
+    </div>
+  )
+}
+
+export function FaqNotice() {
+  return (
+    <aside className="faq-notice" aria-label="Status informasi FAQ">
+      <Icon name="info" size={19} />
+      <div>
+        <strong>Panduan tidak resmi</strong>
+        <p>
+          HIMSISFO merangkum FAQ ini dari rujukan yang tersedia dan pengalaman mahasiswa.
+          Informasinya mungkin belum lengkap atau sudah berubah. Untuk jadwal, syarat, dan prosedur
+          terbaru, cek pengumuman resmi UNSIA atau tanyakan ke unit kampus terkait.
+        </p>
+      </div>
+    </aside>
+  )
+}
+
+export function FaqCatalog({ link }) {
+  return (
+    <>
+      <FaqFilters />
+      <div className="faq-catalog-results">
+        <div className="faq-topics" data-filter-target="faq">
+          {groups.map(({ id, title, questions }) => (
+            <section className="faq-topic" key={id} aria-labelledby={'faq-topik-' + id}>
+              <h2 id={'faq-topik-' + id}>{title}</h2>
+              <QuestionList questions={questions} link={link} />
+            </section>
+          ))}
+          <div className="empty-state tw:bg-panel" data-filter-empty="faq" hidden>
+            <h2>Pertanyaan tidak ditemukan</h2>
+            <p>Coba kata kunci lain atau pilih Semua topik.</p>
+          </div>
+        </div>
+      </div>
+    </>
+  )
+}
+
 export default function Faq({ link }) {
   return (
-    <section className="section tw:py-[clamp(3.5rem,6vw,6.25rem)] tw:max-sm:py-10" id="faq">
+    <section
+      className="section faq-preview tw:py-[clamp(3.5rem,6vw,6.25rem)] tw:max-sm:py-10"
+      id="faq"
+      aria-labelledby="judul-faq"
+    >
       <Container>
         <div className="faq-grid tw:grid tw:items-start">
           <div className="faq-intro">
-            <p className="eyebrow tw:inline-flex tw:items-center tw:font-semibold tw:uppercase">
-              FAQ · 05
-            </p>
-            <h2>
-              Pertanyaan yang <span className="mark">sering muncul.</span>
-            </h2>
-            <p>
-              Belum ketemu jawabannya? Kanal aspirasi HIMSISFO terbuka untuk pertanyaan apa pun seputar
-              akademik dan administrasi.
-            </p>
-            <a
-              className="link-arrow head-link tw:inline-flex tw:items-center tw:gap-2 tw:font-bold"
-              {...link('aspirasi')}
-              style={{ display: 'inline-flex', marginTop: '18px' }}
-            >
-              Tanya lewat kanal aspirasi{' '}
-              <svg className="icon icon-arrow" aria-hidden="true">
-                <use href="#i-arrow-right"></use>
-              </svg>
-            </a>
+            <h2 id="judul-faq">FAQ <span className="mark">terbaru.</span></h2>
+            <p>Lihat pertanyaan yang baru diperbarui atau telusuri daftar FAQ Akademik.</p>
+            <FaqNotice />
+            <LinkButton className="tw:mt-5" {...link('akademik/faq')}>
+              Lihat semua FAQ <Icon name="arrow-right" size={17} />
+            </LinkButton>
           </div>
-          <div className="faq-list">
-            <details className="faq-item" name="faq" open>
-              <summary>
-                Apa itu kelas asinkron, dan apakah saya harus hadir di jam tertentu?
-                <span className="faq-plus tw:grid tw:place-items-center tw:text-muted tw:flex-none">
-                  <svg className="icon" aria-hidden="true">
-                    <use href="#i-plus"></use>
-                  </svg>
-                </span>
-              </summary>
-              <div className="faq-answer tw:text-muted">
-                <p>
-                  Kelas asinkron dirancang agar kamu bisa belajar kapan pun dalam tenggat yang
-                  ditentukan. Materi, tugas, dan diskusi biasanya tersedia di LMS; tidak ada kewajiban
-                  hadir serentak. Ketentuan detail tiap mata kuliah mengikuti kontrak belajar dari dosen.
-                </p>
-              </div>
-            </details>
-            <details className="faq-item" name="faq">
-              <summary>
-                Bagaimana cara mengisi KRS dengan benar?
-                <span className="faq-plus tw:grid tw:place-items-center tw:text-muted tw:flex-none">
-                  <svg className="icon" aria-hidden="true">
-                    <use href="#i-plus"></use>
-                  </svg>
-                </span>
-              </summary>
-              <div className="faq-answer tw:text-muted">
-                <p>
-                  Masuk ke portal akademik sesuai jadwal, periksa beban studi dan prasyarat, susun
-                  rencana studi, lalu simpan bukti pengisian. Jika muncul kendala teknis, catat pesan
-                  galat dan waktu kejadian sebelum menghubungi layanan terkait.
-                </p>
-              </div>
-            </details>
-            <details className="faq-item" name="faq">
-              <summary>
-                Saya terkendala saat mengakses LMS atau portal. Ke mana harus melapor?
-                <span className="faq-plus tw:grid tw:place-items-center tw:text-muted tw:flex-none">
-                  <svg className="icon" aria-hidden="true">
-                    <use href="#i-plus"></use>
-                  </svg>
-                </span>
-              </summary>
-              <div className="faq-answer tw:text-muted">
-                <p>
-                  Kumpulkan tangkapan layar, waktu kejadian, dan mata kuliah yang terdampak. Sampaikan ke
-                  layanan teknis resmi UNSIA; bila kamu bingung menentukan kanal, kirim cerita kendalamu
-                  ke pendampingan HIMA untuk diarahkan.
-                </p>
-              </div>
-            </details>
-            <details className="faq-item" name="faq">
-              <summary>
-                Apakah HIMSISFO bisa mengubah nilai atau memutuskan cuti akademik?
-                <span className="faq-plus tw:grid tw:place-items-center tw:text-muted tw:flex-none">
-                  <svg className="icon" aria-hidden="true">
-                    <use href="#i-plus"></use>
-                  </svg>
-                </span>
-              </summary>
-              <div className="faq-answer tw:text-muted">
-                <p>
-                  Tidak. HIMSISFO adalah organisasi mahasiswa yang membantu informasi dan pendampingan.
-                  Keputusan akademik dan administratif tetap berada pada program studi dan unit resmi
-                  UNSIA.
-                </p>
-              </div>
-            </details>
-            <details className="faq-item" name="faq">
-              <summary>
-                Apakah saya harus aktif di kepengurusan untuk memakai layanan HIMSISFO?
-                <span className="faq-plus tw:grid tw:place-items-center tw:text-muted tw:flex-none">
-                  <svg className="icon" aria-hidden="true">
-                    <use href="#i-plus"></use>
-                  </svg>
-                </span>
-              </summary>
-              <div className="faq-answer tw:text-muted">
-                <p>
-                  Tidak. Semua layanan informasi terbuka tanpa login dan tanpa keanggotaan. Partisipasi
-                  di kepengurusan atau kepanitiaan bersifat sukarela.
-                </p>
-              </div>
-            </details>
-            <details className="faq-item" name="faq">
-              <summary>
-                Bagaimana jika saya ingin mengirim pertanyaan secara anonim?
-                <span className="faq-plus tw:grid tw:place-items-center tw:text-muted tw:flex-none">
-                  <svg className="icon" aria-hidden="true">
-                    <use href="#i-plus"></use>
-                  </svg>
-                </span>
-              </summary>
-              <div className="faq-answer tw:text-muted">
-                <p>
-                  Periksa keterangan Google Forms sebelum mengisi. Jika formulir mencatat email atau
-                  mewajibkan identitas, pesanmu tidak anonim.
-                </p>
-              </div>
-            </details>
-          </div>
+          <QuestionList questions={latest} link={link} />
         </div>
       </Container>
     </section>

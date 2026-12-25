@@ -6,6 +6,7 @@ if (!/^[a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(email) || !/^[a-z0-9._]{1,30
 }
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/')
+const publicSite = (import.meta.env.PUBLIC_SITE_URL || 'https://himsisfo-unsia.github.io/').replace(/\/?$/, '/')
 const peer = (import.meta.env.PUBLIC_PEER_URL || 'http://localhost:4322/').replace(/\/?$/, '/')
 
 
@@ -15,6 +16,8 @@ export function siteLinks(pathname: string) {
   const parts = pathname.slice(base.length).split('/').filter(Boolean)
   const local = '../'.repeat(parts.length) || './'
   const current = parts[0] || 'index'
+  const canonical = new URL(parts.length ? parts.join('/') + '/' : '', publicSite).href
+  const ogImage = new URL('assets/img/share/himsisfo.jpg', publicSite).href
   const grouped = (name: string) => (name === 'karya' || name === 'kegiatan') && !features[name]
   const active = grouped(current) || ['artikel', 'kirim-tulisan'].includes(current) ? 'redaksi' : current
   function asset(file: string) {
@@ -35,5 +38,5 @@ export function siteLinks(pathname: string) {
       'data-file-href': disk + route + 'index.html' + suffix,
     }
   }
-  return { asset, link, active }
+  return { asset, link, active, canonical, ogImage }
 }

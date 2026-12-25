@@ -4,22 +4,12 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 
 const routes = [
-  "akademik/alur/index.html",
-  "akademik/cuti/index.html",
+  "akademik/faq/index.html",
   "akademik/index.html",
-  "akademik/kalender/index.html",
   "akademik/kontak-dosen/index.html",
-  "akademik/krs/index.html",
-  "akademik/surat/index.html",
-  "akademik/ta/index.html",
   "aspirasi/index.html",
   "index.html",
-  "kegiatan/bedah-karya/index.html",
   "kegiatan/index.html",
-  "kegiatan/pekan-literasi/index.html",
-  "kegiatan/sekolah-data/index.html",
-  "kegiatan/tantangan-portofolio/index.html",
-  "kegiatan/temu-angkatan/index.html",
   "panduan-desain/index.html",
   "pedoman/index.html",
   "rekrutmen/index.html",
@@ -41,7 +31,13 @@ for (const route of routes) {
     assert.match(html, /<title>[^<|—–]+ · HIMSISFO UNSIA<\/title>/)
     assert.match(html, /href="(?:\.\.?\/)+assets\/css\/app\.css"/)
     assert.doesNotMatch(html, /\.directory-private|community-draft\.json/)
-    if (route.includes('kontak-dosen')) assert.match(html, /content="noindex, nosnippet"/)
+    if (route.includes('kontak-dosen')) {
+      assert.match(html, /content="noindex, nosnippet"/)
+      assert.doesNotMatch(html, /rel="canonical"/)
+    } else {
+      assert.match(html, /rel="canonical" href="https:\/\/[^"]+"/)
+      assert.match(html, /property="og:image" content="https:\/\/[^"]+assets\/img\/share\/himsisfo\.jpg"/)
+    }
     for (const [, url] of html.matchAll(/(?:data-file-href|href|src)="(\.\.?\/[^"#?]+)/g)) {
       if (url.includes('/himsisfo-') && !process.env.TEST_PEER) continue
       assert.ok(existsSync(resolve(dirname(file), url)), url)
@@ -49,11 +45,13 @@ for (const route of routes) {
   })
 }
 
-test('Menu ringkas dan tombol Gabung di luar halaman pendaftaran', () => {
+test('Menu ringkas, tombol Gabung di luar halaman pendaftaran, dan tanpa panduan dummy', () => {
   const html = read('dist/index.html')
-  assert.equal(html.match(/class="nav-link"/g).length,5)
-  assert.match(html,/class="join-float /)
-  assert.doesNotMatch(read('dist/rekrutmen/index.html'),/class="join-float /)
-  assert.match(html,/index.html#karya/)
+  const akademikHtml = read('dist/akademik/index.html')
+  assert.equal(html.match(/class="nav-link"/g).length, 5)
+  assert.match(html, /class="join-float /)
+  assert.doesNotMatch(read('dist/rekrutmen/index.html'), /class="join-float /)
+  assert.match(html, /index.html#karya/)
   assert.match(read('dist/kegiatan/index.html'), /data-file-href="[^"]*himsisfo-redaksi\/dist\/index\.html#kegiatan"/)
+  assert.doesNotMatch(akademikHtml, /akademik\/(?:alur|krs|kalender|cuti|ta|surat)\//)
 })

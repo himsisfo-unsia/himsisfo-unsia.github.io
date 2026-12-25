@@ -69,9 +69,9 @@ export default function Integritas({ link }) {
         <p className="" style={{ marginTop: '24px' }}>
           <a
             className="link-arrow tw:inline-flex tw:items-center tw:gap-2 tw:font-bold"
-            {...link('artikel/literasi-akademik-di-era-ai')}
+            {...link('artikel/pedoman-sikap-mahasiswa-dan-organisasi')}
           >
-            Baca Redaksi: Literasi akademik di era AI{' '}
+            Baca Redaksi: Pedoman Sikap Mahasiswa &amp; Organisasi{' '}
             <svg className="icon icon-arrow" aria-hidden="true">
               <use href="#i-arrow-right"></use>
             </svg>
