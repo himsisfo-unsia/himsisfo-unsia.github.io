@@ -18,7 +18,7 @@ export default function Akademik({ site }) {
         <Hero {...site} />
         <Navigasi {...site} />
         <Panduan {...site} />
-        <Kalender />
+        <Kalender {...site} />
         <Alur {...site} />
         <Integritas {...site} />
         <Faq {...site} />

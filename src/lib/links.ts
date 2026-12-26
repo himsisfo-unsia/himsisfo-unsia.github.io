@@ -28,7 +28,7 @@ const peer = (import.meta.env.PUBLIC_PEER_URL || 'http://localhost:4322/').repla
 
 export { email, instagram }
 
-export function siteLinks(pathname: string) {
+export function siteLinks(pathname: string, options: { absoluteAssets?: boolean } = {}) {
   const parts = pathname.slice(base.length).split('/').filter(Boolean)
   const local = '../'.repeat(parts.length) || './'
   const current = parts[0] || 'index'
@@ -37,7 +37,8 @@ export function siteLinks(pathname: string) {
   const grouped = (name: string) => (name === 'karya' || name === 'kegiatan') && !features[name]
   const active = grouped(current) || ['artikel', 'kirim-tulisan'].includes(current) ? 'redaksi' : current
   function asset(file: string) {
-    return (import.meta.env.DEV ? base : local) + 'assets/' + file + (import.meta.env.DEV ? '' : assetVersion(file))
+    const prefix = import.meta.env.DEV || options.absoluteAssets ? base : local
+    return prefix + 'assets/' + file + (import.meta.env.DEV ? '' : assetVersion(file))
   }
   function link(name: string, suffix = '') {
     if (grouped(name)) {

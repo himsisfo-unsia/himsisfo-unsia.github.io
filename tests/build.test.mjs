@@ -58,4 +58,18 @@ test('Menu ringkas, tombol Gabung di luar halaman pendaftaran, dan tanpa panduan
   assert.doesNotMatch(html, /kelas-malam-bukan-kelas-kedua|karya\/sigap|kegiatan\/sekolah-data/)
   assert.match(read('dist/kegiatan/index.html'), /data-file-href="[^"]*himsisfo-redaksi\/dist\/index\.html#kegiatan"/)
   assert.doesNotMatch(akademikHtml, /akademik\/(?:alur|krs|kalender|cuti|ta|surat)\//)
+  assert.doesNotMatch(akademikHtml, /Contoh jadwal|ilustrasi prototipe/)
+  assert.doesNotMatch(read('dist/tentang/index.html'), /Dokumen contoh belum dilampirkan|PDF · 1,8 MB/)
+})
+
+test('SEO, sitemap, robots, dan halaman 404 tersedia', () => {
+  const robots = read('dist/robots.txt')
+  const sitemap = read('dist/sitemap.xml')
+  const notFound = read('dist/404.html')
+  assert.match(robots, /Disallow:\s*\/akademik\/kontak-dosen\//)
+  assert.match(robots, /Sitemap:\s*https:\/\/himsisfo-unsia\.github\.io\/sitemap\.xml/)
+  assert.match(sitemap, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/)
+  assert.doesNotMatch(sitemap, /kontak-dosen/)
+  assert.match(notFound, /content="noindex, nosnippet"/)
+  assert.equal(notFound.match(/<h1\b/g)?.length, 1)
 })

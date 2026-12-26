@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /akademik/kontak-dosen/
+
+Sitemap: https://himsisfo-unsia.github.io/sitemap.xml

@@ -24,7 +24,7 @@ export default function Tentang({ site }) {
         <Nilai {...site} />
         <Struktur {...site} />
         <Program />
-        <Lpj />
+        <Lpj {...site} />
       </main>
     </MainLayout>
   )
